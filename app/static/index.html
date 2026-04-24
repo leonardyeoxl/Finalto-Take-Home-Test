@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Risk Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #161b22;
+      --panel-2: #1c232c;
+      --border: #2a323d;
+      --text: #d8dee9;
+      --muted: #8b95a5;
+      --pos: #4caf50;
+      --neg: #ef5350;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      height: 100%;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    header h1 { font-size: 14px; margin: 0; font-weight: 600; letter-spacing: 0.4px; }
+    .totals { display: flex; gap: 22px; }
+    .totals .item { display: flex; flex-direction: column; align-items: flex-end; }
+    .totals .label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .totals .val { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neg); }
+    .dot.live { background: var(--pos); }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      height: calc(100vh - 49px);
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .panel h2 {
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .panel .body { flex: 1; min-height: 0; padding: 4px; }
+    .panel .body.flush { padding: 0; }
+
+    /* P&L panel spans the left column top */
+    .panel.pnl { grid-column: 1; grid-row: 1; }
+    .panel.positions { grid-column: 2; grid-row: 1; }
+    .panel.attribution { grid-column: 1; grid-row: 2; }
+    .panel.clients { grid-column: 2; grid-row: 2; }
+
+    table.positions-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    .positions-table th, .positions-table td {
+      padding: 6px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .positions-table th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      background: var(--panel-2);
+      position: sticky; top: 0;
+    }
+    .positions-table th:first-child, .positions-table td:first-child { text-align: left; }
+    .pos-cell { color: var(--accent); }
+    .num-pos { color: var(--pos); }
+    .num-neg { color: var(--neg); }
+    .num-zero { color: var(--muted); }
+
+    .scroll { overflow: auto; height: 100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RISK DASHBOARD</h1>
+    <div class="totals">
+      <div class="item"><span class="label">Total P&amp;L</span><span class="val" id="t-pnl">—</span></div>
+      <div class="item"><span class="label">Monetization</span><span class="val" id="t-monet">—</span></div>
+      <div class="item"><span class="label">Inventory</span><span class="val" id="t-inv">—</span></div>
+    </div>
+    <div class="status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">connecting…</span>
+    </div>
+  </header>
+  <main>
+    <section class="panel pnl">
+      <h2>P&amp;L curve</h2>
+      <div class="body" id="pnl-chart"></div>
+    </section>
+    <section class="panel positions">
+      <h2>Positions</h2>
+      <div class="body flush scroll">
+        <table class="positions-table">
+          <thead><tr>
+            <th>Symbol</th><th>Mid</th><th>Position</th><th>Avg</th>
+            <th>Unrealised</th><th>Realised</th><th>Monet.</th><th>Total</th>
+          </tr></thead>
+          <tbody id="positions-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel attribution">
+      <h2>P&amp;L attribution by instrument</h2>
+      <div class="body" id="attribution-chart"></div>
+    </section>
+    <section class="panel clients">
+      <h2>Client yield</h2>
+      <div class="body" id="clients-chart"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
